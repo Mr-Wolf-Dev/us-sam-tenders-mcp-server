@@ -1,5 +1,6 @@
 {
-  "title": "SAM.gov US Federal Contracts & Grants + MCP Input",
+  "title": "SAM.gov US Federal Contract Opportunities + MCP Input",
+  "description": "Search SAM.gov contract opportunities by keyword, then narrow by notice type, department or agency, publication date and response deadline. Turn on details to add NAICS codes and contracting officer contacts.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
@@ -9,14 +10,16 @@
       "description": "Keyword or phrase to search in SAM.gov opportunities (e.g. software, cybersecurity, cloud).",
       "editor": "textfield",
       "prefill": "software",
-      "default": ""
+      "default": "software",
+      "sectionCaption": "Search"
     },
     "noticeTypes": {
       "title": "Notice Types",
       "type": "array",
-      "description": "Filter by notice type codes (o=Solicitation, p=Presolicitation, k=Combined Synopsis, r=Sources Sought, a=Award Notice) or names.",
+      "description": "Filter by notice type. Matches EXACTLY (case-insensitive) either the SAM code (o=Solicitation, p=Presolicitation, k=Combined Synopsis/Solicitation, r=Sources Sought, s=Special Notice, a=Award Notice) or the full type name; never a partial name. Empty = all types.",
       "editor": "stringList",
-      "default": []
+      "default": [],
+      "sectionCaption": "Filters"
     },
     "departments": {
       "title": "Departments / Agencies",
@@ -35,24 +38,27 @@
       "title": "Published From (YYYY-MM-DD)",
       "type": "string",
       "description": "Only include opportunities published on or after this date (YYYY-MM-DD).",
-      "editor": "textfield"
+      "editor": "datepicker",
+      "dateType": "absolute"
     },
     "minDeadline": {
       "title": "Minimum Response Deadline (YYYY-MM-DD)",
       "type": "string",
       "description": "Only include opportunities with response deadline on or after this date (YYYY-MM-DD).",
-      "editor": "textfield"
+      "editor": "datepicker",
+      "dateType": "absolute"
     },
     "includeDetails": {
       "title": "Include NAICS & Contracting Officer Contacts",
       "type": "boolean",
       "description": "Fetch detail endpoint for each opportunity to include NAICS codes and contracting officer email/phone.",
-      "default": false
+      "default": false,
+      "sectionCaption": "Output"
     },
     "maxItems": {
       "title": "Maximum Items",
       "type": "integer",
-      "description": "Maximum number of normalized opportunities to return (1–1000).",
+      "description": "Maximum number of opportunities to return AFTER all filters (1–1000). The actor keeps fetching SAM.gov pages until this many pass the filters, up to a hard limit of 40 pages (~1000 notices inspected); with very selective filters fewer items may be returned.",
       "minimum": 1,
       "maximum": 1000,
       "prefill": 25,

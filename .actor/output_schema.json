@@ -1,6 +1,6 @@
 {
   "actorOutputSchemaVersion": 1,
-  "title": "SAM.gov US Federal Contracts & Grants Output",
+  "title": "SAM.gov US Federal Contract Opportunities Output",
   "description": "Normalized US federal contract opportunities extracted from SAM.gov.",
   "type": "object",
   "properties": {

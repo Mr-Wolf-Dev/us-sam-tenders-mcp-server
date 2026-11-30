@@ -79,4 +79,39 @@ describe('filterAndDeduplicateOpportunities', () => {
     expect(result).toHaveLength(1);
     expect(result[0]?.opportunityId).toBe('opp-1');
   });
+
+  describe('noticeTypes exact matching', () => {
+    const mk = (id: string, code: string, name: string): NormalizedOpportunity => ({
+      ...SAMPLES[0]!,
+      opportunityId: id,
+      noticeTypeCode: code,
+      noticeType: name,
+    });
+    const TYPES = [
+      mk('a', 'o', 'Solicitation'),
+      mk('b', 'k', 'Combined Synopsis/Solicitation'),
+      mk('c', 'r', 'Sources Sought'),
+      mk('d', 's', 'Special Notice'),
+      mk('e', 'p', 'Presolicitation'),
+    ];
+    const base = { departments: [], activeOnly: false, maxItems: 50 };
+
+    it('matches single-letter codes exactly, not as substrings of the name', () => {
+      const result = filterAndDeduplicateOpportunities(TYPES, { ...base, noticeTypes: ['o', 'k'] });
+      expect(result.map((r) => r.opportunityId).sort()).toEqual(['a', 'b']);
+    });
+
+    it('matches full names exactly and case-insensitively', () => {
+      const result = filterAndDeduplicateOpportunities(TYPES, {
+        ...base,
+        noticeTypes: ['SOLICITATION', 'sources sought'],
+      });
+      expect(result.map((r) => r.opportunityId).sort()).toEqual(['a', 'c']);
+    });
+
+    it('does not match a partial name', () => {
+      const result = filterAndDeduplicateOpportunities(TYPES, { ...base, noticeTypes: ['solicit'] });
+      expect(result).toHaveLength(0);
+    });
+  });
 });

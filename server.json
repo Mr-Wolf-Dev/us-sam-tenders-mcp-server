@@ -1,17 +1,25 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Mr-Wolf-Dev/us-sam-tenders-mcp-server",
-  "title": "SAM.gov US Federal Contracts & Grants + MCP",
+  "title": "SAM.gov US Federal Contract Opportunities + MCP",
   "description": "Active US federal contract opportunities from SAM.gov with NAICS, agency and deadline filters.",
   "repository": {
     "url": "https://github.com/Mr-Wolf-Dev/us-sam-tenders-mcp-server",
     "source": "github"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://mr-wolf-1--us-sam-tenders-mcp-server.apify.actor/mcp"
+      "url": "https://mr-wolf-1--us-sam-tenders-mcp-server.apify.actor/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Required: 'Bearer <your Apify API token>' (Apify Standby rejects requests without it). Create one at https://console.apify.com/settings/integrations. Runs and Pay-Per-Event charges use your Apify account.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
     }
   ]
 }

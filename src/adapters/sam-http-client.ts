@@ -1,3 +1,4 @@
+import { filterAndDeduplicateOpportunities } from '../domain/opportunity-filter.js';
 import type { ActorInput, NormalizedOpportunity } from '../domain/opportunity-schema.js';
 import { parseSamDetailResponse, parseSamSearchResponse } from '../domain/sam-parser.js';
 import type { OpportunitySource } from '../ports/opportunity-source.js';
@@ -5,6 +6,13 @@ import { fetchJsonWithRetry } from '../shared/http-client.js';
 
 const DEFAULT_SEARCH_BASE_URL = 'https://sam.gov/api/prod/sgs/v1/search/';
 const DEFAULT_DETAIL_BASE_URL = 'https://sam.gov/api/prod/opps/v2/opportunities';
+
+/**
+ * Hard cap on search pages fetched per request, to bound cost and time when the
+ * filters (noticeTypes, departments, minDeadline...) reject most results.
+ * With the default page size of 25 this inspects at most 1000 raw notices.
+ */
+export const DEFAULT_MAX_PAGES = 40;
 
 const SAM_HEADERS = {
   Accept: 'application/hal+json, application/json, */*',
@@ -15,6 +23,8 @@ export interface SamHttpClientOptions {
   searchBaseUrl?: string;
   detailBaseUrl?: string;
   pageSize?: number;
+  /** Hard limit on search pages per request (default 40). */
+  maxPages?: number;
   maxRetries?: number;
   retryDelayMs?: number;
 }
@@ -26,6 +36,7 @@ export class SamHttpClient implements OpportunitySource {
   private readonly searchBaseUrl: string;
   private readonly detailBaseUrl: string;
   private readonly pageSize: number;
+  private readonly maxPages: number;
   private readonly maxRetries: number;
   private readonly retryDelayMs: number;
 
@@ -33,16 +44,20 @@ export class SamHttpClient implements OpportunitySource {
     this.searchBaseUrl = options.searchBaseUrl ?? DEFAULT_SEARCH_BASE_URL;
     this.detailBaseUrl = options.detailBaseUrl ?? DEFAULT_DETAIL_BASE_URL;
     this.pageSize = options.pageSize ?? 25;
+    this.maxPages = options.maxPages ?? DEFAULT_MAX_PAGES;
     this.maxRetries = options.maxRetries ?? 3;
     this.retryDelayMs = options.retryDelayMs ?? 500;
   }
 
   async searchOpportunities(criteria: ActorInput): Promise<NormalizedOpportunity[]> {
     const collected: NormalizedOpportunity[] = [];
+    let matched: NormalizedOpportunity[] = [];
     let page = 0;
 
-    while (collected.length < criteria.maxItems) {
-      const size = Math.min(this.pageSize, criteria.maxItems - collected.length);
+    // Keep paging until maxItems notices PASS the filters, the source is exhausted,
+    // or the hard page limit is reached.
+    while (matched.length < criteria.maxItems && page < this.maxPages) {
+      const size = this.pageSize;
       const url = new URL(this.searchBaseUrl);
       url.searchParams.set('index', 'opp');
       url.searchParams.set('mode', 'search');
@@ -66,6 +81,7 @@ export class SamHttpClient implements OpportunitySource {
       }
 
       collected.push(...opportunities);
+      matched = filterAndDeduplicateOpportunities(collected, criteria);
       if (opportunities.length < size) {
         break;
       }
@@ -73,7 +89,7 @@ export class SamHttpClient implements OpportunitySource {
       page += 1;
     }
 
-    const sliced = collected.slice(0, criteria.maxItems);
+    const sliced = matched.slice(0, criteria.maxItems);
     if (!criteria.includeDetails) {
       return sliced;
     }

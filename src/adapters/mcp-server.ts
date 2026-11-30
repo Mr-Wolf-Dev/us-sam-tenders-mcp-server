@@ -29,7 +29,7 @@ export function createConfiguredMcpServer(deps: McpServerDependencies): McpServe
         noticeTypes: z
           .array(z.string())
           .optional()
-          .describe('Notice type codes or names (e.g. ["o", "k", "p", "r"])'),
+          .describe('Notice types, matched exactly (case-insensitive) against the SAM code or full name, e.g. ["o", "k"] or ["Solicitation"]. Never a substring.'),
         departments: z
           .array(z.string())
           .optional()
@@ -41,7 +41,7 @@ export function createConfiguredMcpServer(deps: McpServerDependencies): McpServe
           .boolean()
           .optional()
           .describe('Enrich each opportunity with NAICS codes and contracting officer contacts'),
-        maxItems: z.number().int().min(1).max(100).optional().describe('Maximum opportunities to return'),
+        maxItems: z.number().int().min(1).max(100).optional().describe('Maximum opportunities to return after all filters (pages are fetched until reached, up to a hard page limit)'),
       },
     },
     async ({

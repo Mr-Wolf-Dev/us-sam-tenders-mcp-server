@@ -12,7 +12,7 @@ export function filterAndDeduplicateOpportunities(
   >,
 ): NormalizedOpportunity[] {
   const seen = new Set<string>();
-  const noticeTypesLower = criteria.noticeTypes.map((n) => n.toLowerCase());
+  const noticeTypesLower = criteria.noticeTypes.map((n) => n.trim().toLowerCase());
   const departmentsLower = criteria.departments.map((d) => d.toLowerCase());
 
   const filtered: NormalizedOpportunity[] = [];
@@ -30,7 +30,8 @@ export function filterAndDeduplicateOpportunities(
     if (noticeTypesLower.length > 0) {
       const code = (opp.noticeTypeCode ?? '').toLowerCase();
       const val = (opp.noticeType ?? '').toLowerCase();
-      if (!noticeTypesLower.some((nt) => code === nt || val.includes(nt))) {
+      // Exact match on the SAM code ("o") or on the full name ("solicitation"); never a substring.
+      if (!noticeTypesLower.some((nt) => code === nt || val === nt)) {
         continue;
       }
     }

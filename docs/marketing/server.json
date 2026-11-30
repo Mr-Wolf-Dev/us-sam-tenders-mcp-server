@@ -1,6 +1,6 @@
 {
   "name": "us-sam-tenders-mcp-server",
-  "displayName": "SAM.gov US Federal Contracts & Grants Scraper (Keyless)",
+  "displayName": "SAM.gov US Federal Contract Opportunities Scraper (Keyless)",
   "version": "0.1.0",
   "vendor": "mrWolf",
   "description": "Keyless Streamable HTTP MCP server & Apify Actor for searching active US federal contract opportunities, RFPs, agencies, NAICS codes, and contracting officer contacts from SAM.gov.",

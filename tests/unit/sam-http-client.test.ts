@@ -83,4 +83,72 @@ describe('SamHttpClient', () => {
     const client = new SamHttpClient({ maxRetries: 1, retryDelayMs: 0 });
     expect(await client.getOpportunityById('missing-id')).toBeNull();
   });
+
+  it('keeps fetching pages until maxItems items pass the filters', async () => {
+    const requestedPages: string[] = [];
+    server.use(
+      http.get(SEARCH_URL, ({ request }) => {
+        const page = Number(new URL(request.url).searchParams.get('page'));
+        requestedPages.push(String(page));
+        if (page >= 4) {
+          return HttpResponse.json({ page: { totalElements: 8 }, _embedded: { results: [] } });
+        }
+        // each page: one solicitation (o) and one sources sought (r)
+        return HttpResponse.json({
+          page: { totalElements: 8 },
+          _embedded: {
+            results: [
+              { _id: `o-${page}`, title: 'Sol', isActive: true, isCanceled: false, modifiedDate: `2026-11-2${9 - page}T00:00:00Z`, type: { code: 'o', value: 'Solicitation' } },
+              { _id: `r-${page}`, title: 'SS', isActive: true, isCanceled: false, modifiedDate: `2026-11-2${9 - page}T00:00:00Z`, type: { code: 'r', value: 'Sources Sought' } },
+            ],
+          },
+        });
+      }),
+    );
+
+    const client = new SamHttpClient({ pageSize: 2, maxRetries: 1, retryDelayMs: 0 });
+    const results = await client.searchOpportunities({
+      query: 'x',
+      noticeTypes: ['o'],
+      departments: [],
+      activeOnly: true,
+      includeDetails: false,
+      maxItems: 3,
+    });
+
+    expect(results).toHaveLength(3);
+    expect(results.every((r) => r.noticeTypeCode === 'o')).toBe(true);
+    expect(requestedPages).toEqual(['0', '1', '2']);
+  });
+
+  it('stops at the hard page limit and returns what it found', async () => {
+    let calls = 0;
+    server.use(
+      http.get(SEARCH_URL, () => {
+        calls += 1;
+        return HttpResponse.json({
+          page: { totalElements: 9999 },
+          _embedded: {
+            results: [
+              { _id: `r-${calls}a`, title: 'SS', isActive: true, isCanceled: false, type: { code: 'r', value: 'Sources Sought' } },
+              { _id: `r-${calls}b`, title: 'SS', isActive: true, isCanceled: false, type: { code: 'r', value: 'Sources Sought' } },
+            ],
+          },
+        });
+      }),
+    );
+
+    const client = new SamHttpClient({ pageSize: 2, maxPages: 5, maxRetries: 1, retryDelayMs: 0 });
+    const results = await client.searchOpportunities({
+      query: 'x',
+      noticeTypes: ['o'],
+      departments: [],
+      activeOnly: true,
+      includeDetails: false,
+      maxItems: 10,
+    });
+
+    expect(results).toHaveLength(0);
+    expect(calls).toBe(5);
+  });
 });

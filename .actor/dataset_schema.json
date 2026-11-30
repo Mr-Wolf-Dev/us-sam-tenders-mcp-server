@@ -28,6 +28,7 @@
   "views": {
     "overview": {
       "title": "SAM.gov Opportunities Overview",
+      "description": "One row per SAM.gov contract opportunity: solicitation number, title, notice type, department, agency, publication date, response deadline and link. Open the full item for NAICS codes and contacts.",
       "transformation": {
         "fields": [
           "solicitationNumber",

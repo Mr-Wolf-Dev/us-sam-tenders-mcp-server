@@ -1,7 +1,7 @@
 {
   "actorSpecification": 1,
   "name": "us-sam-tenders-mcp-server",
-  "title": "SAM.gov US Federal Contracts & Grants + MCP",
+  "title": "SAM.gov US Federal Contract Opportunities + MCP",
   "description": "Keyless HTTP-only Apify Actor & Standby MCP Server extracting active US federal contract opportunities, RFPs, agencies, NAICS codes, and contracting officer contacts from SAM.gov.",
   "version": "0.1",
   "usesStandbyMode": true,

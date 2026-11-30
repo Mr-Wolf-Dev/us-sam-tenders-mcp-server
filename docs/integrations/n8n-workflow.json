@@ -1,5 +1,5 @@
 {
-  "name": "SAM.gov US Federal Contracts & Grants + MCP Daily Run",
+  "name": "SAM.gov US Federal Contract Opportunities + MCP Daily Run",
   "nodes": [
     {
       "name": "Schedule Trigger",
